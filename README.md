@@ -44,6 +44,22 @@
 - [ ] Notepad.
 - [ ] Kanban Board.
 
+## Extra steps
+
+### Document Viewer
+
+Download the PDFium WebAssembly assets before building:
+
+```bash
+mkdir -p document-viewer/public/pdfium
+curl -fsSL -o /tmp/pdfium-wasm.zip \
+  https://github.com/paulocoutinhox/pdfium-lib/releases/download/latest/wasm.zip
+unzip -jo /tmp/pdfium-wasm.zip \
+  release/node/pdfium.js release/node/pdfium.wasm \
+  -d document-viewer/public/pdfium
+rm /tmp/pdfium-wasm.zip
+```
+
 ## License
 
 This project is open-source and available under the GNU Affero General Public License v3.0 (AGPL v3). Please see the [LICENSE](https://github.com/bofe-dev/bofe-applets/blob/main/LICENSE) file for more details.

@@ -1,0 +1,20 @@
+name: Setup Leptos
+description: Setup Leptos
+
+runs:
+    using: composite
+    steps:
+        - uses: actions/cache@v6
+          with:
+              path: |
+                  ~/.cargo/
+                  ~/.rustup/
+                  target/
+              key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+        - uses: cargo-bins/cargo-binstall@v1.29.0
+        - name: Install Trunk
+          shell: bash
+          run: cargo binstall -y trunk@0.22.2
+        - name: Add additional Rustup targets
+          shell: bash
+          run: rustup target add wasm32-unknown-unknown

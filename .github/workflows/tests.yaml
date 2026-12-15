@@ -1,0 +1,20 @@
+name: Tests
+
+on:
+    workflow_call:
+
+env:
+    CARGO_TERM_COLOR: always
+
+jobs:
+    document_viewer_unit_tests:
+        runs-on: ubuntu-26.04
+        defaults:
+            run:
+                working-directory: ./document-viewer
+        steps:
+            - uses: actions/checkout@v7
+            - uses: taiki-e/install-action@nextest
+            - uses: ./.github/actions/setup-leptos
+            - name: Run all unit tests
+              run: cargo nextest run --no-tests pass

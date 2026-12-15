@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@source "./src/**/*.{rs,html,css}";
+
+@plugin "daisyui";
+
+@plugin "daisyui/theme" {
+    name: "dark";
+    default: true;
+    prefersdark: true;
+    color-scheme: dark;
+
+    --color-base-100: #09090b;
+    --color-primary: #1997a2;
+    --radius-field: 0.5rem;
+}
+
+@plugin "daisyui/theme" {
+    name: "light";
+    default: false;
+    prefersdark: false;
+    color-scheme: light;
+
+    --color-primary: #1997a2;
+    --radius-field: 0.5rem;
+}
