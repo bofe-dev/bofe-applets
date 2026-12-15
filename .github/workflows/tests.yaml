@@ -13,6 +13,7 @@ jobs:
             run:
                 working-directory: ./document-viewer
         steps:
+            - run: cd ./document-viewer
             - uses: actions/checkout@v7
             - uses: taiki-e/install-action@nextest
             - uses: ./.github/actions/setup-leptos
