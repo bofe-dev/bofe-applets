@@ -7,11 +7,9 @@ use leptos::task::spawn_local;
 use leptos_meta::Script;
 use leptos_use_device_pixel_ratio::use_device_pixel_ratio;
 use leptos_use_element_size::{UseElementSizeReturn, use_element_size};
-use leptos_use_intersection_observer::{
-    UseIntersectionObserverOptions, use_intersection_observer_with_options,
-};
+use leptos_use_intersection_observer::{UseIntersectionObserverOptions, use_intersection_observer_with_options};
 use leptos_use_window_size::{UseWindowSizeReturn, use_window_size};
-use pdfium_render::prelude::{PdfDocument, PdfRenderConfig};
+use pdfium_render::prelude::{PdfDocument, PdfRenderConfig, Pdfium};
 use send_wrapper::SendWrapper;
 use url::Url;
 use wasm_bindgen::JsCast;
@@ -59,6 +57,19 @@ fn page_target_width(container_width: f64, window_width: f64, pixel_ratio: f64) 
     ((css_width * pixel_ratio.max(1.0)).round() as i32).max(1)
 }
 
+#[cfg(target_arch = "wasm32")]
+async fn load_pdf_document(pdfium: &'static Pdfium, url: &str) -> Result<PdfDocument<'static>, String> {
+    pdfium
+        .load_pdf_from_fetch(url, None)
+        .await
+        .map_err(|error| format!("Failed to load PDF: {error}"))
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+async fn load_pdf_document(_pdfium: &'static Pdfium, _url: &str) -> Result<PdfDocument<'static>, String> {
+    Err("PDF rendering is only available in the browser".to_owned())
+}
+
 async fn setup_pdf_viewer(
     url: &str,
     container_ref: NodeRef<Div>,
@@ -66,11 +77,7 @@ async fn setup_pdf_viewer(
     page_slots: RwSignal<Vec<Element>>,
     alive: Rc<Cell<bool>>,
 ) -> Result<(), String> {
-    let pdfium = pdfium()?;
-    let pdf_document = pdfium
-        .load_pdf_from_fetch(url, None)
-        .await
-        .map_err(|error| format!("Failed to load PDF: {error}"))?;
+    let pdf_document = load_pdf_document(pdfium()?, url).await?;
 
     if !alive.get() {
         return Ok(());
@@ -128,12 +135,10 @@ pub fn PdfViewer(url: Url) -> impl IntoView {
     let url = url.to_string();
 
     let UseElementSizeReturn {
-        width: container_width,
-        ..
+        width: container_width, ..
     } = use_element_size(container_ref);
     let UseWindowSizeReturn {
-        width: window_width,
-        ..
+        width: window_width, ..
     } = use_window_size();
     let pixel_ratio = use_device_pixel_ratio();
 
@@ -209,9 +214,7 @@ pub fn PdfViewer(url: Url) -> impl IntoView {
                 return;
             }
 
-            if let Err(error) =
-                setup_pdf_viewer(&url, container_ref, &document_cell, page_slots, alive).await
-            {
+            if let Err(error) = setup_pdf_viewer(&url, container_ref, &document_cell, page_slots, alive).await {
                 log::error!("{error}");
                 error_signal.set(Some(error));
                 loading.set(false);
@@ -224,14 +227,31 @@ pub fn PdfViewer(url: Url) -> impl IntoView {
 
         <div class="relative h-screen w-screen overflow-auto bg-[#09090b] p-4">
             {move || error_signal.get().map(|error| view! { <p class="p-4 text-error">{error}</p> })}
-
             <Show when=move || loading.get()>
                 <div class="fixed inset-0 z-10 flex items-center justify-center bg-[#09090b]">
                     <span class="loading loading-spinner loading-lg"></span>
                 </div>
-            </Show>
-
-            <div node_ref=container_ref class="flex w-full flex-col items-center gap-4"></div>
+            </Show> <div node_ref=container_ref class="flex w-full flex-col items-center gap-4"></div>
         </div>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::page_target_width;
+
+    #[test]
+    fn page_target_width_uses_container_width_when_available() {
+        assert_eq!(page_target_width(800.0, 1024.0, 2.0), 1600);
+    }
+
+    #[test]
+    fn page_target_width_falls_back_to_window_width() {
+        assert_eq!(page_target_width(0.0, 832.0, 1.0), 800);
+    }
+
+    #[test]
+    fn page_target_width_clamps_to_minimum() {
+        assert_eq!(page_target_width(0.0, 0.0, 1.0), 1);
     }
 }

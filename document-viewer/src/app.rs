@@ -38,10 +38,6 @@ pub fn App() -> impl IntoView {
             content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, viewport-fit: cover"
         />
 
-        {move || {
-            file_url
-                .get()
-                .map(|url| view! { <PdfViewer url=url /> })
-        }}
+        {move || { file_url.get().map(|url| view! { <PdfViewer url=url /> }) }}
     }
 }

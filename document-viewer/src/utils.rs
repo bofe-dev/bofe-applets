@@ -3,8 +3,8 @@ use pdfium_render::prelude::{PdfBitmap, Pdfium};
 use std::sync::OnceLock;
 use wasm_bindgen::{Clamped, JsCast, JsValue};
 use wasm_bindgen_futures::JsFuture;
-use web_sys::{CanvasRenderingContext2d, Element, HtmlCanvasElement, ImageData};
 use web_sys::js_sys;
+use web_sys::{CanvasRenderingContext2d, Element, HtmlCanvasElement, ImageData};
 
 static PDFIUM: OnceLock<Pdfium> = OnceLock::new();
 
@@ -13,13 +13,10 @@ pub(super) fn pdfium() -> Result<&'static Pdfium, String> {
         return Ok(pdfium);
     }
 
-    let bindings = Pdfium::bind_to_system_library()
-        .map_err(|error| format!("Failed to initialize PDFium: {error}"))?;
+    let bindings = Pdfium::bind_to_system_library().map_err(|error| format!("Failed to initialize PDFium: {error}"))?;
     let _ = PDFIUM.set(Pdfium::new(bindings));
 
-    PDFIUM
-        .get()
-        .ok_or_else(|| "Failed to initialize PDFium".to_owned())
+    PDFIUM.get().ok_or_else(|| "Failed to initialize PDFium".to_owned())
 }
 
 pub(super) async fn initialize_pdfium() -> Result<(), String> {
@@ -42,11 +39,8 @@ pub(super) async fn initialize_pdfium() -> Result<(), String> {
 
     let wasm_bindings = js_sys::Reflect::get(&window, &JsValue::from_str("wasmBindings"))
         .map_err(|error| format!("wasmBindings is unavailable: {error:?}"))?;
-    let initialize = js_sys::Reflect::get(
-        &wasm_bindings,
-        &JsValue::from_str("initialize_pdfium_render"),
-    )
-    .map_err(|error| format!("initialize_pdfium_render is unavailable: {error:?}"))?;
+    let initialize = js_sys::Reflect::get(&wasm_bindings, &JsValue::from_str("initialize_pdfium_render"))
+        .map_err(|error| format!("initialize_pdfium_render is unavailable: {error:?}"))?;
     let initialize: js_sys::Function = initialize
         .dyn_into()
         .map_err(|_| "initialize_pdfium_render is not a function".to_owned())?;
@@ -94,9 +88,8 @@ pub(super) fn append_page_canvas(container: &Element, bitmap: &PdfBitmap) -> Res
         .map_err(|_| "Canvas context is not 2D".to_owned())?;
 
     let rgba = bitmap.as_rgba_bytes();
-    let image_data =
-        ImageData::new_with_u8_clamped_array_and_sh(Clamped(rgba.as_slice()), width, height)
-            .map_err(|error| format!("Failed to create image data: {error:?}"))?;
+    let image_data = ImageData::new_with_u8_clamped_array_and_sh(Clamped(rgba.as_slice()), width, height)
+        .map_err(|error| format!("Failed to create image data: {error:?}"))?;
 
     context
         .put_image_data(&image_data, 0.0, 0.0)
