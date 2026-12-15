@@ -1,0 +1,38 @@
+name: Analysis
+
+on:
+    workflow_call:
+
+env:
+    CARGO_TERM_COLOR: always
+
+jobs:
+    check_document_viewer_rust:
+        runs-on: ubuntu-26.04
+        defaults:
+            run:
+                working-directory: ./document-viewer
+        steps:
+            - uses: actions/checkout@v7
+            - uses: ./.github/actions/setup-leptos
+            - name: Check with cargo-clippy
+              run: |
+                  cargo clippy -- -D warnings
+                  cargo clippy --target wasm32-unknown-unknown -- -D warnings
+            - name: Check with cargo-fmt
+              run: cargo fmt --all --check
+            - name: Check with leptosfmt
+              run: leptosfmt --check ./
+
+    check_document_viewer_css:
+        runs-on: ubuntu-26.04
+        defaults:
+            run:
+                working-directory: ./document-viewer
+        steps:
+            - uses: actions/checkout@v7
+            - uses: ./.github/actions/setup-node
+              with:
+                  working-directory: document-viewer
+            - name: Check CSS
+              run: npm run build:css
