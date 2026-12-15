@@ -9,12 +9,12 @@ runs:
               path: |
                   ~/.cargo/
                   ~/.rustup/
-                  target/
+                  document-viewer/target/
               key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
         - uses: cargo-bins/cargo-binstall@v1.29.0
-        - name: Install Trunk
+        - name: Install Trunk & Leptosfmt
           shell: bash
-          run: cargo binstall -y trunk@0.22.2
+          run: cargo binstall -y trunk@0.22.2 leptosfmt@0.1.34
         - name: Add additional Rustup targets
           shell: bash
           run: rustup target add wasm32-unknown-unknown
