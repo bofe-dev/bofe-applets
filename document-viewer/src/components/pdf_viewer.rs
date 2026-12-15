@@ -5,23 +5,19 @@ use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_meta::Script;
+use leptos_use_device_pixel_ratio::use_device_pixel_ratio;
+use leptos_use_element_size::{UseElementSizeReturn, use_element_size};
+use leptos_use_intersection_observer::{
+    UseIntersectionObserverOptions, use_intersection_observer_with_options,
+};
+use leptos_use_window_size::{UseWindowSizeReturn, use_window_size};
 use pdfium_render::prelude::{PdfDocument, PdfRenderConfig};
 use send_wrapper::SendWrapper;
 use url::Url;
-use wasm_bindgen::closure::Closure;
 use wasm_bindgen::JsCast;
-use web_sys::js_sys;
-use web_sys::{
-    Element, HtmlCanvasElement, IntersectionObserver, IntersectionObserverEntry,
-    IntersectionObserverInit,
-};
+use web_sys::{Element, HtmlCanvasElement, IntersectionObserverEntry};
 
 use crate::utils::{append_page_canvas, initialize_pdfium, pdfium};
-
-struct ObserverState {
-    observer: IntersectionObserver,
-    _callback: Closure<dyn FnMut(js_sys::Array, IntersectionObserver)>,
-}
 
 fn clear_page_slot(slot: &Element) {
     if let Some(child) = slot.first_element_child() {
@@ -53,13 +49,21 @@ fn render_page_slot(
     append_page_canvas(slot, &bitmap)
 }
 
+fn page_target_width(container_width: f64, window_width: f64, pixel_ratio: f64) -> i32 {
+    let css_width = if container_width > 0.0 {
+        container_width
+    } else {
+        (window_width - 32.0).max(1.0)
+    };
+
+    ((css_width * pixel_ratio.max(1.0)).round() as i32).max(1)
+}
+
 async fn setup_pdf_viewer(
     url: &str,
     container_ref: NodeRef<Div>,
     document_cell: &Rc<RefCell<Option<PdfDocument<'static>>>>,
-    observer_state: &Rc<RefCell<Option<ObserverState>>>,
-    loading: RwSignal<bool>,
-    error_signal: RwSignal<Option<String>>,
+    page_slots: RwSignal<Vec<Element>>,
     alive: Rc<Cell<bool>>,
 ) -> Result<(), String> {
     let pdfium = pdfium()?;
@@ -78,26 +82,12 @@ async fn setup_pdf_viewer(
         .dyn_into::<Element>()
         .map_err(|_| "Viewer container is not an element".to_owned())?;
 
-    let window = window();
-    let css_width = if container.client_width() > 0 {
-        container.client_width() as f64
-    } else {
-        window
-            .inner_width()
-            .ok()
-            .and_then(|width| width.as_f64())
-            .unwrap_or(1024.0)
-            - 32.0
-    };
-    let pixel_ratio = window.device_pixel_ratio().max(1.0);
-    let target_width = ((css_width.max(1.0) * pixel_ratio).round() as i32).max(1);
-
     let page_count = pdf_document.pages().len();
     if page_count <= 0 {
         return Err("This PDF has no pages.".to_owned());
     }
 
-    let js_document = window
+    let js_document = window()
         .document()
         .ok_or_else(|| "Document is unavailable".to_owned())?;
     let mut slots = Vec::with_capacity(page_count as usize);
@@ -124,19 +114,37 @@ async fn setup_pdf_viewer(
     }
 
     *document_cell.borrow_mut() = Some(pdf_document);
+    page_slots.set(slots);
+
+    Ok(())
+}
+
+#[component]
+pub fn PdfViewer(url: Url) -> impl IntoView {
+    let loading = RwSignal::new(true);
+    let error_signal = RwSignal::new(None::<String>);
+    let container_ref = NodeRef::<Div>::new();
+    let page_slots = RwSignal::new(Vec::<Element>::new());
+    let url = url.to_string();
+
+    let UseElementSizeReturn {
+        width: container_width,
+        ..
+    } = use_element_size(container_ref);
+    let UseWindowSizeReturn {
+        width: window_width,
+        ..
+    } = use_window_size();
+    let pixel_ratio = use_device_pixel_ratio();
+
+    let document_cell = Rc::new(RefCell::new(None::<PdfDocument<'static>>));
+    let alive = Rc::new(Cell::new(true));
 
     let callback_document = document_cell.clone();
-    let callback_alive = alive.clone();
-    let callback = Closure::wrap(Box::new(
-        move |entries: js_sys::Array, _observer: IntersectionObserver| {
-            if !callback_alive.get() {
-                return;
-            }
-
-            for entry in entries.iter() {
-                let Ok(entry) = entry.dyn_into::<IntersectionObserverEntry>() else {
-                    continue;
-                };
+    let _ = use_intersection_observer_with_options(
+        page_slots,
+        move |entries: Vec<IntersectionObserverEntry>, _observer| {
+            for entry in entries {
                 let target = entry.target();
 
                 if entry.is_intersecting() {
@@ -155,10 +163,14 @@ async fn setup_pdf_viewer(
                         continue;
                     };
 
+                    let target_width = page_target_width(
+                        container_width.get_untracked(),
+                        window_width.get_untracked(),
+                        pixel_ratio.get_untracked(),
+                    );
+
                     match render_page_slot(&target, page_index, document, target_width) {
-                        Ok(()) => {
-                            loading.set(false);
-                        }
+                        Ok(()) => loading.set(false),
                         Err(error) => {
                             log::error!("{error}");
                             error_signal.set(Some(error));
@@ -170,54 +182,19 @@ async fn setup_pdf_viewer(
                 }
             }
         },
-    ) as Box<dyn FnMut(js_sys::Array, IntersectionObserver)>);
-
-    let options = IntersectionObserverInit::new();
-    options.set_root_margin("100% 0px");
-    let observer =
-        IntersectionObserver::new_with_options(callback.as_ref().unchecked_ref(), &options)
-            .map_err(|error| format!("Failed to create page observer: {error:?}"))?;
-
-    if let Some(previous) = observer_state.borrow_mut().take() {
-        previous.observer.disconnect();
-    }
-    for slot in &slots {
-        observer.observe(slot);
-    }
-    *observer_state.borrow_mut() = Some(ObserverState {
-        observer,
-        _callback: callback,
-    });
-
-    Ok(())
-}
-
-#[component]
-pub fn PdfViewer(url: Url) -> impl IntoView {
-    let loading = RwSignal::new(true);
-    let error_signal = RwSignal::new(None::<String>);
-    let container_ref = NodeRef::<Div>::new();
-    let url = url.to_string();
-
-    let document_cell = Rc::new(RefCell::new(None::<PdfDocument<'static>>));
-    let observer_state = Rc::new(RefCell::new(None::<ObserverState>));
-    let alive = Rc::new(Cell::new(true));
+        UseIntersectionObserverOptions::default().root_margin("100% 0px"),
+    );
 
     let cleanup_alive = SendWrapper::new(alive.clone());
     let cleanup_document = SendWrapper::new(document_cell.clone());
-    let cleanup_observer = SendWrapper::new(observer_state.clone());
     on_cleanup(move || {
         cleanup_alive.set(false);
-        if let Some(state) = cleanup_observer.borrow_mut().take() {
-            state.observer.disconnect();
-        }
         cleanup_document.borrow_mut().take();
     });
 
     let on_script_load = move |_| {
         let url = url.clone();
         let document_cell = document_cell.clone();
-        let observer_state = observer_state.clone();
         let alive = alive.clone();
 
         spawn_local(async move {
@@ -232,16 +209,8 @@ pub fn PdfViewer(url: Url) -> impl IntoView {
                 return;
             }
 
-            if let Err(error) = setup_pdf_viewer(
-                &url,
-                container_ref,
-                &document_cell,
-                &observer_state,
-                loading,
-                error_signal,
-                alive,
-            )
-            .await
+            if let Err(error) =
+                setup_pdf_viewer(&url, container_ref, &document_cell, page_slots, alive).await
             {
                 log::error!("{error}");
                 error_signal.set(Some(error));
