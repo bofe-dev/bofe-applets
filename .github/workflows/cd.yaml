@@ -36,7 +36,7 @@ jobs:
                   unzip -jo /tmp/pdfium-wasm.zip release/node/pdfium.js release/node/pdfium.wasm \
                     -d ./public/pdfium
             - run: trunk build --release
-            - uses: actions/upload-artifact@v6
+            - uses: actions/upload-artifact@v7
               with:
                   name: document_viewer_build
                   path: document-viewer/dist
