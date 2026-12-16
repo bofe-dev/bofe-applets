@@ -62,4 +62,4 @@ rm /tmp/pdfium-wasm.zip
 
 ## License
 
-This project is open-source and available under the GNU Affero General Public License v3.0 (AGPL v3). Please see the [LICENSE](https://github.com/bofe-dev/bofe-applets/blob/main/LICENSE) file for more details.
+This project is open-source and available under the MIT License. Please see the [LICENSE](https://github.com/bofe-dev/bofe-applets/blob/main/LICENSE) file for more details.
