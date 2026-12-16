@@ -53,7 +53,7 @@ jobs:
                   name: document_viewer_build
                   path: pages/document-viewer
             - run: python3 -m json.tool --compact index.json pages/index.json
-            - uses: actions/upload-pages-artifact@v3
+            - uses: actions/upload-pages-artifact@v5
               with:
                   path: pages
 
