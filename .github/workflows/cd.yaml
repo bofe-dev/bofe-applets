@@ -1,0 +1,79 @@
+name: CD
+
+on:
+    push:
+        tags:
+            - "v*"
+
+    workflow_dispatch:
+
+permissions:
+    contents: write
+    pages: write
+    id-token: write
+
+concurrency:
+    group: "pages"
+    cancel-in-progress: false
+
+jobs:
+    build_document_viewer:
+        runs-on: ubuntu-26.04
+        defaults:
+            run:
+                working-directory: ./document-viewer
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/configure-pages@v6
+            - uses: ./.github/actions/setup-leptos
+            - uses: ./.github/actions/setup-node
+              with:
+                  working-directory: document-viewer
+            - run: |
+                  mkdir -p ./public/pdfium
+                  curl -fsSL -o /tmp/pdfium-wasm.zip \
+                    https://github.com/paulocoutinhox/pdfium-lib/releases/download/latest/wasm.zip
+                  unzip -jo /tmp/pdfium-wasm.zip release/node/pdfium.js release/node/pdfium.wasm \
+                    -d ./public/pdfium
+            - run: trunk build --release
+            - uses: actions/upload-artifact@v6
+              with:
+                  name: document_viewer_build
+                  path: document-viewer/dist
+                  retention-days: 1
+                  include-hidden-files: true
+
+    build_pages:
+        needs: build_document_viewer
+        runs-on: ubuntu-26.04
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/download-artifact@v8
+              with:
+                  name: document_viewer_build
+                  path: pages/document-viewer
+            - run: python3 -m json.tool --compact index.json pages/index.json
+            - uses: actions/upload-pages-artifact@v3
+              with:
+                  path: pages
+
+    release:
+        needs: build_pages
+        runs-on: ubuntu-26.04
+        steps:
+            - uses: actions/checkout@v7
+            - uses: softprops/action-gh-release@v3
+              with:
+                  generate_release_notes: true
+                  prerelease: ${{ contains(github.ref_name, '-alpha') }}
+
+    deploy_pages:
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        runs-on: ubuntu-26.04
+        needs: build_pages
+        steps:
+            - name: Deploy to GitHub Pages
+              id: deployment
+              uses: actions/deploy-pages@v5
