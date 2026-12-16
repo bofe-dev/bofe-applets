@@ -1,0 +1,15 @@
+{
+    "version": "0.0.0-alpha.0",
+    "list": [
+        {
+            "name": "Document Viewer",
+            "path": "/document-viewer",
+            "supported_files": [
+                {
+                    "type": "application/pdf",
+                    "extensions": ["pdf"]
+                }
+            ]
+        }
+    ]
+}

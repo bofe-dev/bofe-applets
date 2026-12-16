@@ -26,9 +26,6 @@ web-sys = { version = "0.3.107", features = [
     "Element",
     "HtmlCanvasElement",
     "ImageData",
-    "IntersectionObserver",
-    "IntersectionObserverEntry",
-    "IntersectionObserverInit",
     "Node",
     "Window",
 ] }
