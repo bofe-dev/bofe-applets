@@ -53,7 +53,7 @@ Download the PDFium WebAssembly assets before building:
 ```bash
 mkdir -p document-viewer/public/pdfium
 curl -fsSL -o /tmp/pdfium-wasm.zip \
-  https://github.com/paulocoutinhox/pdfium-lib/releases/download/latest/wasm.zip
+  https://github.com/paulocoutinhox/pdfium-lib/releases/download/8046d/wasm.zip
 unzip -jo /tmp/pdfium-wasm.zip \
   release/node/pdfium.js release/node/pdfium.wasm \
   -d document-viewer/public/pdfium

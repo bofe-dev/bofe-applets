@@ -225,10 +225,10 @@ pub fn PdfViewer(url: Url) -> impl IntoView {
     view! {
         <Script src="/document-viewer/public/pdfium/pdfium.js" on:load=on_script_load />
 
-        <div class="relative h-screen w-screen overflow-auto bg-[#09090b] p-4">
+        <div class="relative h-screen w-screen overflow-auto bg-zinc-700 p-4">
             {move || error_signal.get().map(|error| view! { <p class="p-4 text-error">{error}</p> })}
             <Show when=move || loading.get()>
-                <div class="fixed inset-0 z-10 flex items-center justify-center bg-[#09090b]">
+                <div class="fixed inset-0 z-10 flex items-center justify-center bg-zinc-700">
                     <span class="loading loading-spinner loading-lg"></span>
                 </div>
             </Show> <div node_ref=container_ref class="flex w-full flex-col items-center gap-4"></div>

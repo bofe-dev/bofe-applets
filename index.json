@@ -6,8 +6,7 @@
             "path": "/document-viewer",
             "supported_files": [
                 {
-                    "type": "application/pdf",
-                    "extensions": ["pdf"]
+                    "type": "application/pdf"
                 }
             ]
         }
