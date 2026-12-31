@@ -7,6 +7,6 @@
         "@tailwindcss/cli": "^4.3.5"
     },
     "dependencies": {
-        "bofe-components": "git+https://github.com/bofe-dev/bofe-components.git#a083572"
+        "bofe-components": "git+https://github.com/bofe-dev/bofe-components.git#caaa89c"
     }
 }

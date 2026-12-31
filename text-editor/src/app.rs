@@ -4,7 +4,7 @@ use leptos_meta::{Html, Meta, Title, provide_meta_context};
 
 use bofe_components::components::{Btn, Dropdown, DropdownContent};
 use bofe_components::enums::{Alignment, Modifier, Size, Style};
-use bofe_components::icons::lucide;
+use bofe_components::icons;
 
 use bofe_applets_utils::hooks::{InitParams, provide_init_params, use_app_color_mode, use_file_content_text_resource};
 use bofe_applets_utils::utils::{Payload, PayloadAction, send_payload};
@@ -32,46 +32,47 @@ pub fn App() -> impl IntoView {
             content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, viewport-fit: cover"
         />
 
-        <textarea node_ref=textarea_ref class="textarea font-mono w-full h-screen resize-none" readonly=read_only>{move || file_content_text_resource.get()}</textarea>
+        <textarea node_ref=textarea_ref class="textarea font-mono w-full h-screen resize-none" readonly=read_only>
+            {move || file_content_text_resource.get()}
+        </textarea>
 
-        <Show when=move|| !read_only.get()>
-        <div class="absolute top-2 right-2">
-            <Dropdown alignment=Alignment::End>
-                <Btn modifiers=vec![Modifier::Square] size=Size::Sm style=Style::Outline>
-                    <lucide::EllipsisVertical />
-                </Btn>
+        <Show when=move || !read_only.get()>
+            <div class="absolute top-2 right-2">
+                <Dropdown alignment=Alignment::End>
+                    <Btn modifiers=vec![Modifier::Square] size=Size::Sm style=Style::Outline>
+                        <icons::EllipsisVertical />
+                    </Btn>
 
-                <DropdownContent class="mt-3">
-                    <ul class="menu menu-sm">
-                        <li>
-                            <button
-                                role="button"
-                                on:click=move |event| {
-                                    event.prevent_default();
-                                    let content = textarea_ref
-                                        .get()
-                                        .map(|textarea| textarea.value())
-                                        .unwrap_or_default();
-                                    send_payload(
-    &Payload {
-        content: content.into(),
-        file_name: None,
-        file_type: None,
-        action: PayloadAction::Save,
-    }
+                    <DropdownContent class="mt-3">
+                        <ul class="menu menu-sm">
+                            <li>
+                                <button
+                                    role="button"
+                                    on:click=move |event| {
+                                        event.prevent_default();
+                                        let content = textarea_ref
+                                            .get()
+                                            .map(|textarea| textarea.value())
+                                            .unwrap_or_default();
+                                        send_payload(
+                                            &Payload {
+                                                content: content.into(),
+                                                file_name: None,
+                                                file_type: None,
+                                                action: PayloadAction::Save,
+                                            },
+                                        );
+                                    }
+                                >
+                                    <icons::Save />
 
-            );
-                                }
-                            >
-                                <lucide::Save />
-
-                                "Save"
-                            </button>
-                        </li>
-                    </ul>
-                </DropdownContent>
-            </Dropdown>
-        </div>
+                                    "Save"
+                                </button>
+                            </li>
+                        </ul>
+                    </DropdownContent>
+                </Dropdown>
+            </div>
         </Show>
     }
 }

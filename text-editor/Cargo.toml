@@ -7,7 +7,7 @@ edition = "2024"
 
 [dependencies]
 bofe-applets-utils = { path = "../utils" }
-bofe-components = { git = "https://github.com/bofe-dev/bofe-components.git", rev = "a083572" }
+bofe-components = { git = "https://github.com/bofe-dev/bofe-components.git", rev = "caaa89c" }
 console_error_panic_hook = "0.1.7"
 console_log = "1.1.0"
 leptos = { version = "0.8.23", features = ["csr"] }
