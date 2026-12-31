@@ -36,3 +36,50 @@ jobs:
                   working-directory: document-viewer
             - name: Check CSS
               run: npm run build:css
+
+    check_text_editor_rust:
+        runs-on: ubuntu-26.04
+        defaults:
+            run:
+                working-directory: ./text-editor
+        steps:
+            - uses: actions/checkout@v7
+            - uses: ./.github/actions/setup-leptos
+            - name: Check with cargo-clippy
+              run: |
+                  cargo clippy -- -D warnings
+                  cargo clippy --target wasm32-unknown-unknown -- -D warnings
+            - name: Check with cargo-fmt
+              run: cargo fmt --all --check
+            - name: Check with leptosfmt
+              run: leptosfmt --check ./
+
+    check_text_editor_css:
+        runs-on: ubuntu-26.04
+        defaults:
+            run:
+                working-directory: ./text-editor
+        steps:
+            - uses: actions/checkout@v7
+            - uses: ./.github/actions/setup-node
+              with:
+                  working-directory: text-editor
+            - name: Check CSS
+              run: npm run build:css
+
+    check_utils_rust:
+        runs-on: ubuntu-26.04
+        defaults:
+            run:
+                working-directory: ./utils
+        steps:
+            - uses: actions/checkout@v7
+            - uses: ./.github/actions/setup-leptos
+            - name: Check with cargo-clippy
+              run: |
+                  cargo clippy -- -D warnings
+                  cargo clippy --target wasm32-unknown-unknown -- -D warnings
+            - name: Check with cargo-fmt
+              run: cargo fmt --all --check
+            - name: Check with leptosfmt
+              run: leptosfmt --check ./

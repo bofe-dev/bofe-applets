@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 use leptos_meta::{Html, Meta, Title, provide_meta_context};
-use url::Url;
+
+use bofe_applets_utils::hooks::{InitParams, provide_init_params, use_app_color_mode};
 
 use crate::components::PdfViewer;
 
@@ -8,25 +9,11 @@ use crate::components::PdfViewer;
 pub fn App() -> impl IntoView {
     // Provides context that manages stylesheets, titles, meta tags, etc.
     provide_meta_context();
-
-    let file_url = RwSignal::new(None::<Url>);
-
-    Effect::new(move || {
-        if let Ok(href) = window().location().href()
-            && let Ok(applet_url) = Url::parse(&href)
-        {
-            file_url.set(applet_url.query_pairs().find_map(|(key, value)| {
-                if key == "file_url" {
-                    Url::parse(&value).ok()
-                } else {
-                    None
-                }
-            }));
-        }
-    });
+    let InitParams { file_url, .. } = provide_init_params();
+    let app_color_mode = use_app_color_mode();
 
     view! {
-        <Html attr:lang="en" attr:dir="ltr" attr:data-theme="dark" />
+        <Html attr:lang="en" attr:dir="ltr" attr:data-theme=app_color_mode />
 
         // sets the document title
         <Title text="Document Viewer" />

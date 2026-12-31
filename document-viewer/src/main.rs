@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 
-use bofe_applet_document_viewer::app::App;
+use bofe_applets_document_viewer::app::App;
 
 fn main() {
     // set up logging

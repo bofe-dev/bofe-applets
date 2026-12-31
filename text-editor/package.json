@@ -1,0 +1,12 @@
+{
+    "private": true,
+    "scripts": {
+        "build:css": "npx @tailwindcss/cli --minify --input ./style.css --output ./target/style.css"
+    },
+    "devDependencies": {
+        "@tailwindcss/cli": "^4.3.5"
+    },
+    "dependencies": {
+        "bofe-components": "git+https://github.com/bofe-dev/bofe-components.git#caaa89c"
+    }
+}

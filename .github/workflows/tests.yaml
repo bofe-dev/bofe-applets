@@ -18,3 +18,27 @@ jobs:
             - uses: ./.github/actions/setup-leptos
             - name: Run all unit tests
               run: cargo nextest run --no-tests pass
+
+    text_editor_unit_tests:
+        runs-on: ubuntu-26.04
+        defaults:
+            run:
+                working-directory: ./text-editor
+        steps:
+            - uses: actions/checkout@v7
+            - uses: taiki-e/install-action@nextest
+            - uses: ./.github/actions/setup-leptos
+            - name: Run all unit tests
+              run: cargo nextest run --no-tests pass
+
+    utils_unit_tests:
+        runs-on: ubuntu-26.04
+        defaults:
+            run:
+                working-directory: ./utils
+        steps:
+            - uses: actions/checkout@v7
+            - uses: taiki-e/install-action@nextest
+            - uses: ./.github/actions/setup-leptos
+            - name: Run all unit tests
+              run: cargo nextest run --no-tests pass

@@ -6,7 +6,27 @@
             "path": "/document-viewer",
             "supported_files": [
                 {
-                    "type": "application/pdf"
+                    "name": "PDF Document",
+                    "file_type": "application/pdf",
+                    "extensions": [
+                        "pdf",
+                        "*"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Text Editor",
+            "path": "/text-editor",
+            "supported_files": [
+                {
+                    "name": "Plain Text",
+                    "kind": "text",
+                    "can_create": true,
+                    "extensions": [
+                        "txt",
+                        "*"
+                    ]
                 }
             ]
         }
