@@ -43,8 +43,28 @@ jobs:
                   retention-days: 1
                   include-hidden-files: true
 
+    build_text_editor:
+        runs-on: ubuntu-26.04
+        defaults:
+            run:
+                working-directory: ./text-editor
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/configure-pages@v6
+            - uses: ./.github/actions/setup-leptos
+            - uses: ./.github/actions/setup-node
+              with:
+                  working-directory: text-editor
+            - run: trunk build --release
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: text_editor_build
+                  path: text-editor/dist
+                  retention-days: 1
+                  include-hidden-files: true
+
     build_pages:
-        needs: build_document_viewer
+        needs: [build_document_viewer, build_text_editor]
         runs-on: ubuntu-26.04
         steps:
             - uses: actions/checkout@v7
@@ -52,6 +72,10 @@ jobs:
               with:
                   name: document_viewer_build
                   path: pages/document-viewer
+            - uses: actions/download-artifact@v8
+              with:
+                  name: text_editor_build
+                  path: pages/text-editor
             - run: python3 -m json.tool --compact index.json pages/index.json
             - uses: actions/upload-pages-artifact@v5
               with:

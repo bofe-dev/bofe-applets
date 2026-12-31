@@ -1,0 +1,3 @@
+@import "bofe-components";
+
+@source "./src/**/*.{rs,html,css}";

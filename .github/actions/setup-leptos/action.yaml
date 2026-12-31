@@ -9,7 +9,7 @@ runs:
               path: |
                   ~/.cargo/
                   ~/.rustup/
-                  document-viewer/target/
+                  */target/
               key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
         - uses: cargo-bins/cargo-binstall@v1.29.0
         - name: Install Trunk & Leptosfmt

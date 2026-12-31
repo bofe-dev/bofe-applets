@@ -8,13 +8,15 @@ updates:
       open-pull-requests-limit: 5
 
     - package-ecosystem: "cargo"
-      directory: "/document-viewer"
+      directories:
+          - "/*"
       schedule:
           interval: "daily"
       open-pull-requests-limit: 5
 
     - package-ecosystem: "npm"
-      directory: "/document-viewer"
+      directories:
+          - "/*"
       schedule:
           interval: "daily"
       open-pull-requests-limit: 5
