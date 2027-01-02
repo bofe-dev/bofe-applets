@@ -1,21 +1,23 @@
 [package]
 name = "bofe-applets-document-viewer"
-version = "0.0.0-alpha.0"
-edition = "2024"
+version.workspace = true
+edition.workspace = true
+homepage.workspace = true
+repository.workspace = true
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-bofe-applets-utils = { path = "../utils" }
-console_error_panic_hook = "0.1.7"
-console_log = "1.1.0"
-leptos = { version = "0.8.23", features = ["csr"] }
-leptos_meta = "0.8.7"
+bofe-applets-utils.workspace = true
+console_error_panic_hook.workspace = true
+console_log.workspace = true
+leptos.workspace = true
+leptos_meta.workspace = true
 leptos-use-device-pixel-ratio = "0.20.0"
 leptos-use-element-size = "0.20.1"
 leptos-use-intersection-observer = "0.20.0"
 leptos-use-window-size = "0.20.1"
-log = "0.4.35"
+log.workspace = true
 pdfium-render = "0.9.7"
 send_wrapper = "0.6.0"
 url = "2.5.9"
@@ -34,9 +36,3 @@ web-sys = {
     "Window",
   ]
 }
-
-[profile.release]
-opt-level = "z"
-lto = true
-panic = "abort"
-codegen-units = 1

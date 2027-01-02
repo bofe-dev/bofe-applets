@@ -8,15 +8,13 @@ updates:
       open-pull-requests-limit: 5
 
     - package-ecosystem: "cargo"
-      directories:
-          - "/*"
+      directory: "/"
       schedule:
           interval: "daily"
       open-pull-requests-limit: 5
 
     - package-ecosystem: "npm"
-      directories:
-          - "/*"
+      directory: "/"
       schedule:
           interval: "daily"
       open-pull-requests-limit: 5

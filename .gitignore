@@ -1,1 +1,4 @@
 /dist
+/document-viewer/public/pdfium
+/node_modules
+/target
