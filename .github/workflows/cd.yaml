@@ -19,23 +19,18 @@ concurrency:
 jobs:
     build_document_viewer:
         runs-on: ubuntu-26.04
-        defaults:
-            run:
-                working-directory: ./document-viewer
         steps:
             - uses: actions/checkout@v7
             - uses: actions/configure-pages@v6
             - uses: ./.github/actions/setup-leptos
             - uses: ./.github/actions/setup-node
-              with:
-                  working-directory: document-viewer
             - run: |
-                  mkdir -p ./public/pdfium
+                  mkdir -p ./document-viewer/public/pdfium
                   curl -fsSL -o /tmp/pdfium-wasm.zip \
                     https://github.com/paulocoutinhox/pdfium-lib/releases/download/8046d/wasm.zip
                   unzip -jo /tmp/pdfium-wasm.zip release/node/pdfium.js release/node/pdfium.wasm \
-                    -d ./public/pdfium
-            - run: trunk build --release
+                    -d ./document-viewer/public/pdfium
+            - run: trunk build --release --config ./document-viewer/Trunk.toml
             - uses: actions/upload-artifact@v7
               with:
                   name: document_viewer_build
@@ -45,17 +40,12 @@ jobs:
 
     build_text_editor:
         runs-on: ubuntu-26.04
-        defaults:
-            run:
-                working-directory: ./text-editor
         steps:
             - uses: actions/checkout@v7
             - uses: actions/configure-pages@v6
             - uses: ./.github/actions/setup-leptos
             - uses: ./.github/actions/setup-node
-              with:
-                  working-directory: text-editor
-            - run: trunk build --release
+            - run: trunk build --release --config ./text-editor/Trunk.toml
             - uses: actions/upload-artifact@v7
               with:
                   name: text_editor_build
